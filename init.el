@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t -*-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;  NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE   ;;
 ;;                                                                          ;;
@@ -57,6 +58,33 @@
 (defconst elpa-dir "elpa"
   "Which directory elpa packages is installed in. Defined in package.el.")
 
+(require 'warnings)
+(dolist (relpath '("asn1-mode-20170729.226/asn1-mode-autoloads.el"
+                    "pcap-mode-20161025.1448/pcap-mode-autoloads.el"
+                    "spinner-1.7.4/spinner-autoloads.el"
+                    "lv-20200507.1518/lv-autoloads.el"))
+  (let* ((absolute-elpa-dir (expand-file-name elpa-dir user-emacs-directory))
+          (missing-lexbinding-file (abbreviate-file-name (expand-file-name relpath absolute-elpa-dir))))
+  (add-to-list 'warning-suppress-log-types
+    `(files missing-lexbind-cookie ,missing-lexbinding-file))))
+
+(setq custom-file (expand-file-name "customize.el" user-emacs-directory))
+(load custom-file t)
+
+(defvar bootstrap-version)
+(let ((bootstrap-file
+       (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
+      (bootstrap-version 5))
+  (unless (file-exists-p bootstrap-file)
+    (with-current-buffer
+        (url-retrieve-synchronously
+         "https://raw.githubusercontent.com/raxod502/straight.el/develop/install.el"
+         'silent 'inhibit-cookies)
+      (goto-char (point-max))
+      (eval-print-last-sexp)))
+  (setq straight-enable-package-integration nil)
+  (load bootstrap-file nil 'nomessage))
+
 (require 'package)
 (setq package-archives
       '(
@@ -66,7 +94,7 @@
         ("elpy"      . "https://jorgenschaefer.github.io/packages/")
         ))
 
-(unless (file-exists-p (concat user-emacs-directory elpa-dir))
+(unless (file-exists-p (expand-file-name elpa-dir user-emacs-directory))
   (message "No packages exists yet, refreshing archives.")
   (package-refresh-contents))
 
@@ -216,6 +244,8 @@
 
 (setq system-time-locale "C")
 
+(setq printer-name "Pull_Print_Unix")
+
 (use-package magit
   :init
   (require 'magit)
@@ -228,7 +258,8 @@
   :ensure t)
 
 (use-package forge
-  :after magit)
+  :after magit
+  :ensure t)
 
 (use-package org
   :config
@@ -317,7 +348,7 @@
 (unless (treesit-language-available-p 'erlang)
   (treesit-install-language-grammar 'erlang))
 
-(use-package trerl-mode
+(use-package erlang-ts-mode
   :load-path "~/git/trerl")
 
 (use-package alchemist
@@ -335,12 +366,6 @@
 (add-to-list 'major-mode-remap-alist '(sh-mode . bash-ts-mode))
 
 (setq lisp-indent-offset 2)
-
-(use-package elisp-slime-nav
-  :init
-  (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
-    (add-hook hook 'turn-on-elisp-slime-nav-mode))
-  :ensure t)
 
 (add-to-list 'treesit-language-source-alist (cons 'elisp '("https://github.com/Wilfred/tree-sitter-elisp")))
 (unless (treesit-language-available-p 'elisp)
@@ -377,8 +402,7 @@
   :disabled
   )
 
-(use-package jedi
-  :ensure t)
+
 
 (use-package dockerfile-mode
   :ensure t)
@@ -453,19 +477,6 @@
 (use-package hexl
   :mode ("\\.pcap\\'" . hexl-mode)
   :ensure t)
-
-(defvar bootstrap-version)
-(let ((bootstrap-file
-       (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
-      (bootstrap-version 5))
-  (unless (file-exists-p bootstrap-file)
-    (with-current-buffer
-        (url-retrieve-synchronously
-         "https://raw.githubusercontent.com/raxod502/straight.el/develop/install.el"
-         'silent 'inhibit-cookies)
-      (goto-char (point-max))
-      (eval-print-last-sexp)))
-  (load bootstrap-file nil 'nomessage))
 
 (use-package copilot
   :straight (:host github :repo "zerolfx/copilot.el" :files ("dist" "*.el"))
