@@ -339,10 +339,13 @@
 
 (setq eshell-cmpl-cycle-completions nil)
 
+(use-package lsp-mode
+  :ensure t)
+
 (use-package erlang
   :init (require 'erlang-start)
   :config
-  (setq erlang-root-dir "~/.kerl/builds/26.2.5/otp_src_26.2.5/")
+  (setq erlang-root-dir "~/.kerl/builds/29.0.1/otp_src_29.0.1/")
   (add-to-list 'exec-path (concat erlang-root-dir "/bin"))
   :ensure t)
 
@@ -368,6 +371,12 @@
 (add-to-list 'major-mode-remap-alist '(sh-mode . bash-ts-mode))
 
 (setq lisp-indent-offset 2)
+
+(use-package elisp-slime-nav
+  :init
+  (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
+    (add-hook hook 'turn-on-elisp-slime-nav-mode))
+  :ensure t)
 
 (add-to-list 'treesit-language-source-alist (cons 'elisp '("https://github.com/Wilfred/tree-sitter-elisp")))
 (unless (treesit-language-available-p 'elisp)
@@ -404,7 +413,8 @@
   :disabled
   )
 
-
+(use-package jedi
+  :ensure t)
 
 (use-package dockerfile-mode
   :ensure t)
@@ -422,6 +432,14 @@
          ("\\.tsx" . web-mode)
          ("\\.vue" . web-mode)
          ("\\.jsp" . web-mode)))
+
+(use-package kotlin-ts-mode
+  :ensure t
+  :mode ((".*\\.kt\\'" . kotlin-ts-mode)))
+
+(use-package go-ts-mode
+  :ensure t
+  :mode ((".*\\.go\\'" . go-ts-mode)))
 
 (add-to-list 'treesit-language-source-alist (cons 'json '("https://github.com/tree-sitter/tree-sitter-json")))
 (unless (treesit-language-available-p 'json)
