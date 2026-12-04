@@ -859,17 +859,6 @@
 
    Tree-sitter support for Erlang
 
-#+BEGIN_SRC emacs-lisp
-  (add-to-list 'treesit-language-source-alist (cons 'erlang '("https://github.com/WhatsApp/tree-sitter-erlang")))
-  (unless (treesit-language-available-p 'erlang)
-    (treesit-install-language-grammar 'erlang))
-#+END_SRC
-
-#+BEGIN_SRC emacs-lisp
-  (use-package erlang-ts-mode
-    :load-path "~/git/trerl")
-#+END_SRC
-
  #+BEGIN_SRC emacs-lisp :tangle no
    (use-package erlang-ts-mode
      :load-path "~/git/erlang-ts-mode"

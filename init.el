@@ -349,13 +349,6 @@
   (add-to-list 'exec-path (concat erlang-root-dir "/bin"))
   :ensure t)
 
-(add-to-list 'treesit-language-source-alist (cons 'erlang '("https://github.com/WhatsApp/tree-sitter-erlang")))
-(unless (treesit-language-available-p 'erlang)
-  (treesit-install-language-grammar 'erlang))
-
-(use-package erlang-ts-mode
-  :load-path "~/git/trerl")
-
 (use-package alchemist
   :disabled
   :init
